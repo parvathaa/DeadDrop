@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Drop</title>
+<meta name="claude:search" content="Dead Drop is an offline field kit for when the internet, power grid and phone signal fail. Devices pass short encrypted messages to each other as sound, relay them hop by hop like a mesh, share rally points with bearing and distance, and flash Morse as a last resort. It looks like a red-and-black Cold War field manual with a live mesh simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <h1>Dead Drop</h1>
+   <p>When the internet, the grid and the phone network go dark, this page still talks. Messages travel as sound from speaker to microphone, every device relays what it hears, and nobody needs a server, a SIM or a signal.</p>
+   <span class="stamp">SpyHack 2026 · Going Dark</span>
+   <div class="status" id="status"></div>
+  </div>
+  <div>
+   <canvas id="sim" aria-label="Mesh simulator: click a node to send a message"></canvas>
+   <div class="simbar">
+    <button id="simKill">Knock out a node</button>
+    <button id="simReset">New terrain</button>
+    <span class="small" id="simInfo">Click any node to send. Watch it hop.</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="grid">
+  <div class="card">
+   <h2>Channel</h2>
+   <div class="row">
+    <div><label for="call">Callsign</label><input id="call" maxlength="8" value="PVEE" autocomplete="off"></div>
+    <div><label for="pass">Shared passphrase</label><input id="pass" type="password" placeholder="Leave blank for open channel" autocomplete="off"></div>
+    <div><label for="proto">Transmission</label>
+     <select id="proto">
+      <option value="AUDIBLE_FAST">Audible, fast (~8 s)</option>
+      <option value="AUDIBLE_NORMAL">Audible, robust (~11 s)</option>
+      <option value="ULTRASOUND_FAST">Near-ultrasound, quiet</option>
+     </select></div>
+    <div><label for="ttl">Hop limit</label>
+     <select id="ttl"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
+   </div>
+   <div class="btns">
+    <button class="go" id="listen">Start listening</button>
+    <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-size:15px"><input id="relay" type="checkbox" checked style="width:20px;min-height:20px"> Relay what I hear</label>
+   </div>
+   <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+   <p class="small" id="micNote">Listening needs the microphone, which works when this file is opened straight from your computer.</p>
+
+   <h2 style="margin-top:22px">Send</h2>
+   <textarea id="msg" rows="2" maxlength="48" placeholder="Rendezvous north gate 14:00"></textarea>
+   <div class="counter"><span id="cnt">0</span>/48</div>
+   <div class="btns">
+    <button class="go" id="send">Transmit by sound</button>
+    <button id="sos">SOS with my position</button>
+    <button id="morse">Flash as Morse</button>
+    <button id="clear">Clear log</button>
+   </div>
+   <ul id="log" aria-live="polite"></ul>
+  </div>
+
+  <div class="card">
+   <h2>Rally points</h2>
+   <p class="small" id="gpsLine">GPS works without mobile data. No fix yet.</p>
+   <div class="row">
+    <div><label for="wname">Name</label><input id="wname" maxlength="12" placeholder="North gate"></div>
+    <div><label for="wlat">Latitude</label><input id="wlat" inputmode="decimal" placeholder="53.4668"></div>
+    <div><label for="wlon">Longitude</label><input id="wlon" inputmode="decimal" placeholder="-2.2339"></div>
+   </div>
+   <div class="btns">
+    <button id="wadd">Save rally point</button>
+    <button id="where">Use my position</button>
+    <button id="mypos">Set my position by hand</button>
+   </div>
+   <div id="wps" style="display:grid;gap:10px;margin-top:14px"></div>
+
+   <h2 style="margin-top:22px">Decode a recording</h2>
+   <p class="small">No microphone allowed here? Record the chirps on any phone, then drop the file in.</p>
+   <input id="file" type="file" accept="audio/*,video/*">
+
+   <h2 style="margin-top:22px">Numbers station</h2>
+   <p class="small">If every device is down, a person can still take the message by ear. The text in Send is enciphered with a one-time-pad page and read aloud as five-digit groups. Decode with the same passphrase and page, or by hand from the printed pad.</p>
+   <div class="row">
+    <div><label for="nsPage">Pad page</label><input id="nsPage" type="number" min="1" max="999" value="1"></div>
+   </div>
+   <div class="btns">
+    <button class="go" id="nsSpeak">Speak as numbers</button>
+    <button id="nsStop">Stop</button>
+    <button id="nsPad">Show pad page</button>
+   </div>
+   <label for="nsIn" style="margin-top:12px">Groups heard</label>
+   <textarea id="nsIn" rows="2" placeholder="48213 90714 33860"></textarea>
+   <div class="btns"><button id="nsDecode">Decode by pad</button></div>
+   <pre id="nsOut" class="nsout"></pre>
+  </div>
+ </section>
+</main>
+
+<section class="how">
+ <div class="wrap">
+  <h2>How it keeps working</h2>
+  <div class="steps">
+   <div><b>Sound is the radio</b>Bits ride on audio tones with error correction. Any laptop or phone with a speaker and microphone is a transceiver.</div>
+   <div><b>Every device relays</b>A new message is stored and re-broadcast after a random pause, with a hop limit. Repeats are dropped by fingerprint.</div>
+   <div><b>Couriers carry sealed mail</b>Relays never need the key. Only devices holding the passphrase can read the AES-GCM payload.</div>
+   <div><b>Navigation without data</b>Rally points travel over the same channel. GPS and the compass give bearing and distance with no network.</div>
+   <div><b>Light as last resort</b>When there is no audio path, the screen flashes the message in Morse for a line-of-sight observer.</div>
+  </div>
+ </div>
+</section>
+<div id="flash" role="dialog" aria-label="Morse flash"><span id="flashTxt">Tap to stop</span></div>
+<script src="vendor/ggwave.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

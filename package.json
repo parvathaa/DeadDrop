@@ -1,0 +1,14 @@
+{
+  "name": "dead-drop",
+  "version": "0.2.0",
+  "description": "Offline, decentralised comms and navigation over sound. SpyHack 2026, Going Dark.",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "serve": "python3 -m http.server 8000 --bind 0.0.0.0",
+    "test:modem": "node tests/modem.test.js",
+    "test": "node tests/modem.test.js && python3 tests/browser_test.py",
+    "serve:https": "python3 tools/serve_https.py"
+  },
+  "license": "MIT"
+}
